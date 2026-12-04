@@ -1,0 +1,22 @@
+name: PatchPilot requested-changes test
+on:
+  push:
+    branches: [patchpilot-test/reviewer-ci]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  feedback:
+    if: github.repository == 'Niladri13072004/patchpilot-pr-lifecycle-test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Submit requested changes for the exact test head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/2" --jq '.head.sha')" = "9002f0e2413391671be795c7ab4b3e0364cde986"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/2/reviews" \
+            -f event=REQUEST_CHANGES -f commit_id=9002f0e2413391671be795c7ab4b3e0364cde986 \
+            -f 'body=[PatchPilot lifecycle test] Simplify the integer expression while preserving empty and exact-multiple controls.' \
+            --jq '{id,state,commit_id,html_url}'
